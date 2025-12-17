@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>写给走柳的一封信</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 华文行楷,-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            overflow: hidden;
+            background: linear-gradient(135deg, #bbdefb 0%, #f8bbd0 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        /* 起始画面容器 */
+        .start-screen {
+            position: fixed;
+            font-family: 华文彩云;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 40px 50px;
+            text-align: center;
+            box-shadow: 0 8px 40px rgba(0, 0, 0, 0.2);
+            z-index: 3000;
+            transition: all 0.5s ease;
+            max-width: 400px;
+            width: 90%;
+        }
+        
+        .start-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.9);
+        }
+        
+        /* 心形礼物图标 */
+        .gift-icon {
+            font-size: 60px;
+            margin-bottom: 20px;
+            display: block;
+        }
+        
+        /* 标题文字 */
+        .start-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #2d3748;
+            margin-bottom: 12px;
+            line-height: 1.3;
+        }
+        
+        /* 副标题文字 */
+        .start-subtitle {
+            font-size: 16px;
+            font-family: 华文琥珀;
+            color: #718096;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        
+        /* 开始按钮 */
+        .start-btn {
+            background: linear-gradient(135deg, #bbdefb 0%, #f8bbd0 100%);
+            border: none;
+            border-radius: 30px;
+            padding: 14px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            color: #2d3748;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            font-family:华文彩云;
+            gap: 8px;
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .start-btn:active {
+            transform: translateY(0);
+        }
+        
+        /* 音乐控制按钮 */
+        .music-btn {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(10px);
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.6);
+            cursor: pointer;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+            transition: all 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.5s ease 0.3s;
+        }
+        
+        .music-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        
+        .music-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+            box-shadow: 0 6px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .music-btn.paused {
+            opacity: 0.6;
+        }
+        
+        /* 音乐符号样式 */
+        .music-icon {
+            width: 20px;
+            height: 20px;
+            position: relative;
+        }
+        
+        .music-icon::before,
+        .music-icon::after {
+            content: '';
+            position: absolute;
+            background: white;
+            border-radius: 5px;
+            animation: musicWave 1s ease-in-out infinite;
+        }
+        
+        .music-icon::before {
+            width: 4px;
+            height: 20px;
+            left: 0;
+            animation-delay: 0s;
+        }
+        
+        .music-icon::after {
+            width: 4px;
+            height: 12px;
+            left: 8px;
+            animation-delay: 0.2s;
+        }
+        
+        .music-icon .bar {
+            position: absolute;
+            width: 4px;
+            height: 16px;
+            background: white;
+            border-radius: 5px;
+            left: 16px;
+            animation: musicWave 1s ease-in-out infinite 0.4s;
+        }
+        
+        @keyframes musicWave {
+            0%, 100% {
+                transform: scaleY(1);
+            }
+            50% {
+                transform: scaleY(0.6);
+            }
+        }
+        
+        /* 暂停状态下的音乐符号 */
+        .music-btn.paused .music-icon::before,
+        .music-btn.paused .music-icon::after,
+        .music-btn.paused .music-icon .bar {
+            animation: none;
+            transform: scaleY(1);
+        }
+        
+        /* 隐藏的音频元素 */
+        .hidden-audio {
+            display: none;
+        }
+        
+        /* 初始隐藏页面内容 */
+        .star, .petal, .alert {
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        /* 页面激活状态 */
+        body.active .star, 
+        body.active .petal, 
+        body.active .alert {
+            opacity: 1;
+        }
+        
+        /* 背景装饰 - 星星 */
+        .star {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            animation: twinkle 3s infinite alternate;
+        }
+        
+        @keyframes twinkle {
+            0% {
+                opacity: 0.3;
+                transform: scale(0.8);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+        }
+        
+        /* 背景装饰 - 花瓣 */
+        .petal {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            background: radial-gradient(circle, rgba(255,182,193,0.8) 0%, rgba(255,105,180,0.6) 100%);
+            border-radius: 80% 0 80% 0;
+            animation: fall linear infinite;
+            box-shadow: 0 0 15px rgba(255, 182, 193, 0.6);
+            opacity: 0.8;
+        }
+        
+        @keyframes fall {
+            0% {
+                transform: translateY(-100px) rotate(0deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(100vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+        
+        /* 爱心装饰 */
+        .heart {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 87, 34, 0.8);
+            transform: rotate(-45deg);
+            animation: floatHeart 6s ease-in-out infinite;
+        }
+        
+        .heart::before,
+        .heart::after {
+            content: '';
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: rgba(255, 87, 34, 0.8);
+            border-radius: 50%;
+        }
+        
+        .heart::before {
+            top: -5px;
+            left: 0;
+        }
+        
+        .heart::after {
+            left: 5px;
+            top: 0;
+        }
+        
+        @keyframes floatHeart {
+            0%, 100% {
+                transform: rotate(-45deg) translateY(0) scale(0.8);
+                opacity: 0;
+            }
+            50% {
+                transform: rotate(-45deg) translateY(-20px) scale(1.2);
+                opacity: 1;
+            }
+        }
+        
+        .alert {
+            position: absolute;
+            padding: 20px 35px;
+            border-radius: 15px;
+            color: #2d3748;
+            font-size: 26px;
+            font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            animation: floatUp 15s ease-in-out forwards;
+            z-index: 1000;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(15px);
+            border: 2px solid rgba(255, 255, 255, 0.9);
+            text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
+            letter-spacing: 0.5px;
+        }
+        
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: scale(0.3) translateY(50px);
+            }
+            10% {
+                opacity: 1;
+                transform: scale(1.1) translateY(0);
+            }
+            20% {
+                transform: scale(1) translateY(-5px);
+            }
+            40% {
+                transform: scale(1) translateY(5px);
+            }
+            60% {
+                transform: scale(1) translateY(-5px);
+            }
+            80% {
+                transform: scale(1) translateY(5px);
+            }
+            90% {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(0.8) translateY(-20px);
+            }
+        }
+        
+        /* 添加发光效果 */
+        .alert::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+            border-radius: 50px;
+            z-index: -1;
+            opacity: 0;
+            animation: glow 2s ease-in-out infinite;
+        }
+        
+        @keyframes glow {
+            0%, 100% {
+                opacity: 0;
+            }
+            50% {
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // 蒋伯驾给程走柳的专属浪漫祝福语
+        const wishes = [
+            '走柳，遇见你是我今生最大的幸运',
+            '走柳，你不能总是挥开手，不给我任何一个原因',
+            '走柳，如果你要接近我，就不要突然不接近了',
+            '我身无长物，烂人真心，唯有贱命一条，价值千金。赠予程走柳小姐，做生日贺礼',
+            '走柳，鸡蛋在冰箱的第二层，牛奶在第三层，荔枝我剥好了 在第四层',
+            '走柳，以后出门之前记得看天气预报，我不能再为你撑伞了',
+            '走柳，以后不要再睡在浴缸了，会感冒的',
+            '走柳，以后不要再让自己身处险境了，没有人挡在你的身前了',
+            '走柳 我爱你,我真的想陪你一直走下去，真的',
+            '如你所说，原来天地之宽，出路万万千，可我的路全部以你为终点',
+            '走柳，珠水不必美。天地之宽，容得下你的不喜欢',
+            '走柳，再陪我走走吧，去完成我们的老派约会',
+            '蒋伯驾的爱，只属于程走柳',
+            '走柳，我会永远守护你',
+            '走柳，你是我藏在星星里的浪漫',
+            '走柳，你是我暗室逢灯的际遇、绝渡逢舟的功德',
+            '“程走柳，我爱你！！！”'
+        ];
+        
+        // 低饱和度的天蓝色和粉红色系颜色数组
+        const colors = [
+            '#F8D7DA', '#F5C6CB', '#F1E0E6', '#F8F0F2', '#FFF3CD',
+            '#D1ECF1', '#C3E6CB', '#D4EDDA', '#E2F0CB', '#D1E7DD',
+            '#E2C9E8', '#D6B6D8', '#C8B6E2', '#D1C4E9', '#E8EAF6',
+            '#E3F2FD', '#BBDEFB', '#B3E5FC', '#CCE5FF', '#E7F2FA'
+        ];
+        
+        // 创建背景星星
+        function createStar() {
+            const star = document.createElement('div');
+            star.className = 'star';
+            
+            const size = Math.random() * 3 + 1;
+            star.style.width = size + 'px';
+            star.style.height = size + 'px';
+            
+            const randomX = Math.random() * window.innerWidth;
+            const randomY = Math.random() * window.innerHeight;
+            star.style.left = randomX + 'px';
+            star.style.top = randomY + 'px';
+            
+            star.style.animationDelay = Math.random() * 3 + 's';
+            
+            document.body.appendChild(star);
+            
+            // 15秒后移除并创建新星星
+            setTimeout(() => {
+                star.remove();
+                createStar();
+            }, 15000);
+        }
+        
+        // 创建飘落花瓣
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            
+            const size = Math.random() * 10 + 5;
+            petal.style.width = size + 'px';
+            petal.style.height = size + 'px';
+            
+            const randomX = Math.random() * window.innerWidth;
+            petal.style.left = randomX + 'px';
+            
+            petal.style.animationDuration = Math.random() * 5 + 3 + 's';
+            petal.style.animationDelay = Math.random() * 2 + 's';
+            
+            document.body.appendChild(petal);
+            
+            // 8秒后移除
+            setTimeout(() => {
+                petal.remove();
+            }, 8000);
+        }
+        
+        // 创建弹框函数
+        function createAlert() {
+            const alert = document.createElement('div');
+            alert.className = 'alert';
+            
+            // 随机选择祝福语
+            const randomWish = wishes[Math.floor(Math.random() * wishes.length)];
+            alert.textContent = randomWish;
+            
+            // 随机选择颜色并设置为半透明
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            // 提取RGB值
+            const hexToRgb = (hex) => {
+                const result = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+                return result ? {
+                    r: parseInt(result[1], 16),
+                    g: parseInt(result[2], 16),
+                    b: parseInt(result[3], 16)
+                } : null;
+            };
+            const rgb = hexToRgb(randomColor);
+            if (rgb) {
+                // 设置半透明背景色
+                alert.style.backgroundColor = `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.3)`;
+            }
+            
+            // 优化的随机位置生成，确保分布更均匀
+            const margin = 30;
+            const alertWidth = 280;
+            const alertHeight = 120;
+            
+            // 将页面划分为网格，确保弹框分布更均匀
+            const gridColumns = Math.floor(window.innerWidth / (alertWidth + margin));
+            const gridRows = Math.floor(window.innerHeight / (alertHeight + margin));
+            
+            // 随机选择网格单元
+            const randomColumn = Math.floor(Math.random() * gridColumns);
+            const randomRow = Math.floor(Math.random() * gridRows);
+            
+            // 在网格单元内随机位置
+            const xOffset = Math.random() * (alertWidth * 0.6);
+            const yOffset = Math.random() * (alertHeight * 0.6);
+            
+            // 计算最终位置
+            const randomX = randomColumn * (alertWidth + margin) + xOffset;
+            const randomY = randomRow * (alertHeight + margin) + yOffset;
+            
+            // 确保不超出屏幕
+            const finalX = Math.min(randomX, window.innerWidth - alertWidth - margin);
+            const finalY = Math.min(randomY, window.innerHeight - alertHeight - margin);
+            
+            alert.style.left = finalX + 'px';
+            alert.style.top = finalY + 'px';
+            
+            // 添加到页面
+            document.body.appendChild(alert);
+            
+            // 15秒后移除
+            setTimeout(() => {
+                alert.remove();
+            }, 15000);
+        }
+        
+        // 初始化背景装饰
+        function initBackground() {
+            // 创建50个星星
+            for (let i = 0; i < 50; i++) {
+                setTimeout(createStar, i * 200);
+            }
+            
+            // 每隔600毫秒创建花瓣，降低生成频率，让飘落更慢
+            setInterval(createPetal, 600);
+        }
+        
+        // 起始画面逻辑
+        document.addEventListener('DOMContentLoaded', () => {
+            const audio = document.getElementById('bgm');
+            const startScreen = document.querySelector('.start-screen');
+            const startBtn = document.querySelector('.start-btn');
+            const musicBtn = document.querySelector('.music-btn');
+            let isInitialized = false;
+            let alertInterval = null;
+            
+            // 初始化函数
+            function initializePage() {
+                if (isInitialized) return;
+                
+                // 播放音乐
+                audio.play().then(() => {
+                    console.log('音乐开始播放');
+                    musicBtn.classList.remove('paused');
+                }).catch(error => {
+                    console.log('播放失败:', error);
+                });
+                
+                // 初始化背景装饰
+                initBackground();
+                
+                // 开始生成弹框
+                alertInterval = setInterval(createAlert, 400);
+                
+                // 标记为已初始化
+                isInitialized = true;
+            }
+            
+            // 开始按钮点击事件
+            startBtn.addEventListener('click', () => {
+                // 隐藏起始画面
+                startScreen.classList.add('hidden');
+                
+                // 显示音乐控制按钮
+                musicBtn.classList.add('visible');
+                
+                // 激活页面
+                document.body.classList.add('active');
+                
+                // 初始化页面
+                initializePage();
+            });
+            
+            // 音乐按钮点击事件
+            musicBtn.addEventListener('click', () => {
+                if (audio.paused) {
+                    audio.play().then(() => {
+                        musicBtn.classList.remove('paused');
+                    }).catch(error => {
+                        console.log('播放失败:', error);
+                    });
+                } else {
+                    audio.pause();
+                    musicBtn.classList.add('paused');
+                }
+            });
+        });
+    </script>
+    
+    <!-- 起始画面 -->
+    <div class="start-screen">
+        <div class="gift-icon">💝</div>
+        <h1 class="start-title" >Hi, 程走柳！</h1>
+        <p class="start-subtitle">没想到吧，其实我一直都在你身边</p>
+        <button class="start-btn">
+            开始查看 ✨
+        </button>
+    </div>
+    
+    <!-- 背景音乐 -->
+    <audio id="bgm" class="hidden-audio" loop>
+        <source src="./asset/无人知晓.m4a" type="audio/mpeg">
+        您的浏览器不支持音频播放。
+    </audio>
+    
+    <!-- 音乐控制按钮 -->
+    <div class="music-btn">
+        <div class="music-icon">
+            <div class="bar"></div>
+        </div>
+    </div>
+</body>
+</html>
